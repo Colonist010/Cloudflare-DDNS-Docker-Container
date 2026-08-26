@@ -1,0 +1,121 @@
+# Cloudflare DDNS Docker Container
+
+A minimal, self-contained Cloudflare DDNS client, built from scratch as a
+learning-oriented alternative to [oznu/cloudflare-ddns](https://hub.docker.com/r/oznu/cloudflare-ddns/).
+
+It periodically checks your public IP address, compares it against a
+Cloudflare DNS record, and updates the record when it drifts — useful for
+keeping a domain pointed at a home server/router with a non-static IP.
+
+## Features
+
+- Single-file `docker-compose.yml` configuration, no separate secrets manager needed
+- Timestamped, timezone-aware logging (`TZ` env var) — see exactly what happened and when
+- Persistent JSON status file (`status.json`) tracking last check/success/error/change
+- Docker `HEALTHCHECK` driven by that status file
+- IPv4 (`A`) and IPv6 (`AAAA`) support, with automatic record creation if it doesn't exist yet
+- No external npm dependencies — small image, nothing to audit but the code itself
+
+## Built with
+
+- **Node.js 20** on **Alpine Linux** (`node:20-alpine` base image)
+- No external npm dependencies — uses Node's built-in `fetch`
+- [Cloudflare API v4](https://developers.cloudflare.com/api/) for DNS record lookups/updates
+- A Docker `HEALTHCHECK` backed by a small JSON status file
+- Plain `docker compose` — no orchestration beyond a single service
+
+## Quick start
+
+1. Create a Cloudflare API token: dashboard → *My Profile* → *API Tokens* →
+   *Create Token* → **"Edit zone DNS"** template, with **Zone Resources**
+   restricted to the one zone you're updating. Don't use the legacy Global API Key.
+2. Copy the compose file and fill in your values (or edit `docker-compose.yml`
+   directly — every variable has an inline comment explaining it):
+
+   ```bash
+   cp docker-compose.yml docker-compose.override.yml   # optional, keeps secrets out of the tracked file
+   ```
+
+   At minimum you need to set: `TZ`, `CF_API_TOKEN`, `CF_ZONE`, `CF_RECORD`.
+
+3. Start it:
+
+   ```bash
+   docker compose up --build -d
+   docker compose logs -f
+   ```
+
+### Keeping secrets out of git
+
+If you clone/fork this repo, don't put real values into the tracked
+`docker-compose.yml` — commit it with placeholders, and instead create a
+`docker-compose.override.yml` (already gitignored) with just:
+
+```yaml
+services:
+  cloudflare-ddns:
+    environment:
+      - CF_API_TOKEN=your-real-token
+      - CF_ZONE=your-domain.com
+      - CF_RECORD=home.your-domain.com
+```
+
+`docker compose` automatically merges override files on top of the base one,
+so nothing else needs to change.
+
+## Environment variables
+
+| Variable           | Required | Default | Description                                  |
+|---------------------|----------|-----------|----------------------------------------------|
+| `TZ`                | no       | `UTC`     | Timezone used for log timestamps, e.g. `Europe/Budapest` |
+| `CF_API_TOKEN`      | yes      | -         | Cloudflare API token (Zone.DNS Edit permission) |
+| `CF_ZONE`           | yes      | -         | The domain (zone), e.g. `example.com`        |
+| `CF_RECORD`         | yes      | -         | The record to keep updated, e.g. `home.example.com` |
+| `CF_RRTYPE`         | no       | `A`       | `A` (IPv4) or `AAAA` (IPv6)                  |
+| `CF_PROXIED`        | no       | `false`   | Route through Cloudflare's proxy (orange cloud) |
+| `CF_TTL`            | no       | `1`       | TTL in seconds, `1` = automatic              |
+| `INTERVAL_SECONDS`  | no       | `300`     | How often to check/update the IP             |
+
+## Status file & healthcheck
+
+The container keeps a small state file at `/app/data/status.json` (mounted to
+`./data/status.json` on the host), recording the timestamps of the last
+check, last success, last error, and last actual DNS change:
+
+```json
+{
+  "lastCheckAt": "2026-08-26T11:47:09.518Z",
+  "lastSuccessAt": "2026-08-26T11:47:10.001Z",
+  "lastAction": "unchanged",
+  "lastIp": "84.1.198.153",
+  "lastError": null,
+  "lastChangeAt": "2026-08-26T11:46:09.460Z"
+}
+```
+
+The Docker `HEALTHCHECK` reads this file and reports unhealthy if there's
+been no successful sync within `2 × INTERVAL_SECONDS + 30s`:
+
+```bash
+docker inspect --format='{{json .State.Health}}' cloudflare-ddns
+```
+
+## Project layout
+
+- `src/ip.js` — fetches the public IP
+- `src/cloudflare.js` — Cloudflare API client
+- `src/index.js` — main loop, env var handling
+- `src/logger.js` — timestamped logging (in the `TZ` timezone)
+- `src/status.js` / `src/healthcheck.js` — status file and Docker healthcheck
+
+## Local testing without Docker
+
+```bash
+cp .env.example .env   # fill in your values
+export $(grep -v '^#' .env | xargs)
+node src/index.js
+```
+
+## License
+
+MIT

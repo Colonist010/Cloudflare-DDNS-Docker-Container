@@ -1,0 +1,11 @@
+{
+  "name": "cloudflare-ddns",
+  "version": "1.0.0",
+  "description": "Minimalist Cloudflare DDNS client, written from scratch as a learning-oriented alternative to oznu/cloudflare-ddns",
+  "main": "src/index.js",
+  "type": "module",
+  "scripts": {
+    "start": "node src/index.js"
+  },
+  "license": "MIT"
+}

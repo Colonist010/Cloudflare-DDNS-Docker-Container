@@ -1,0 +1,18 @@
+services:
+  cloudflare-ddns:
+    build: .
+    container_name: cloudflare-ddns
+    restart: unless-stopped
+    environment:
+      - TZ=Europe/Budapest              # timezone for log timestamps
+      # Create at https://dash.cloudflare.com/profile/api-tokens > Create Token
+      # > "Edit zone DNS" template, with "Zone Resources" restricted to CF_ZONE.
+      - CF_API_TOKEN=your-cloudflare-api-token
+      - CF_ZONE=example.com             # the domain (zone) the record belongs to
+      - CF_RECORD=home.example.com      # full record name to keep updated
+      - CF_RRTYPE=A                     # A = IPv4, AAAA = IPv6
+      - CF_PROXIED=false                # route through Cloudflare's proxy (orange cloud)?
+      - CF_TTL=1                        # TTL in seconds, 1 = automatic
+      - INTERVAL_SECONDS=300            # how often (seconds) to check/update the IP
+    volumes:
+      - ./data:/app/data                # persists status.json across restarts

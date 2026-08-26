@@ -4,6 +4,11 @@ on:
   push:
     branches: [main]
     tags: ["v*.*.*"]
+  schedule:
+    # Weekly rebuild so the image picks up base-image/OS security patches
+    # even when nothing in this repo has changed.
+    - cron: "0 3 * * 1"
+  workflow_dispatch: {}
 
 env:
   IMAGE_NAME: coloprope010/cloudflare-ddns-docker-container

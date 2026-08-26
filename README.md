@@ -25,6 +25,10 @@ Docker Hub: [`coloprope010/cloudflare-ddns-docker-container`](https://hub.docker
   with `INTERVAL_SECONDS` directly in the compose file.
 - IPv4 (`A`) and IPv6 (`AAAA`) support, with automatic record creation if it doesn't exist yet
 - No external npm dependencies — small image, nothing to audit but the code itself
+- **Kept up to date automatically**: [Dependabot](.github/dependabot.yml) watches
+  the base image and GitHub Actions versions for updates, and a weekly
+  scheduled rebuild picks up OS/security patches in the base image even when
+  nothing in this repo has changed — see [Staying up to date](#staying-up-to-date).
 
 ## Built with
 
@@ -115,6 +119,35 @@ docker compose up --build -d
 
 Every push to `main` on this repo also triggers a GitHub Actions workflow
 that builds and publishes the image to Docker Hub automatically.
+
+## Staying up to date
+
+The published image doesn't update itself on its own — you (or your compose
+tool) still have to pull a newer one. Two different things can change,
+and they update differently:
+
+- **The image** (`node:20-alpine` base, OS packages, Node.js point releases):
+  every push to `main` — including a weekly scheduled rebuild every Monday —
+  rebuilds and republishes the `:latest` tag on Docker Hub. [Dependabot](.github/dependabot.yml)
+  also opens a pull request whenever a newer base image or GitHub Actions
+  version is available, so version bumps show up as reviewable diffs instead
+  of happening silently.
+
+  To pick up a rebuilt `:latest` on your machine, pull it and recreate the
+  container — plain compose:
+
+  ```bash
+  docker compose pull
+  docker compose up -d
+  ```
+
+  If you manage the stack with a GUI like [Dockge](https://github.com/louislam/dockge),
+  its "Update"/"Pull" button does the same thing for you.
+
+- **The `docker-compose.yml` file itself** (e.g. a new environment variable
+  added later): this is a plain text file you copied — it does **not**
+  update automatically. If this README's compose block changes, re-copy it
+  and re-apply your own values.
 
 ## Environment variables
 

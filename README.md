@@ -42,14 +42,36 @@ image is pulled from Docker Hub, no need to clone this repo or build anything.
 1. Create a Cloudflare API token: dashboard → *My Profile* → *API Tokens* →
    *Create Token* → **"Edit zone DNS"** template, with **Zone Resources**
    restricted to the one zone you're updating. Don't use the legacy Global API Key.
-2. Download the compose file and fill in your values (every variable has an
-   inline comment explaining it):
+2. Copy the block below into a `docker-compose.yml` file and fill in your
+   values (every variable has an inline comment explaining it). At minimum
+   you need to set: `TZ`, `CF_API_TOKEN`, `CF_ZONE`, `CF_RECORD`.
+
+   ```yaml
+   services:
+     cloudflare-ddns:
+       image: coloprope010/cloudflare-ddns-docker-container:latest
+       container_name: cloudflare-ddns
+       restart: unless-stopped
+       environment:
+         - TZ=Europe/Budapest              # timezone for log timestamps
+         # Create at https://dash.cloudflare.com/profile/api-tokens > Create Token
+         # > "Edit zone DNS" template, with "Zone Resources" restricted to CF_ZONE.
+         - CF_API_TOKEN=your-cloudflare-api-token
+         - CF_ZONE=example.com             # the domain (zone) the record belongs to
+         - CF_RECORD=home.example.com      # full record name to keep updated
+         - CF_RRTYPE=A                     # A = IPv4, AAAA = IPv6
+         - CF_PROXIED=false                # route through Cloudflare's proxy (orange cloud)?
+         - CF_TTL=1                        # TTL in seconds, 1 = automatic
+         - INTERVAL_SECONDS=300            # how often (seconds) to check/update the IP
+       volumes:
+         - ./data:/app/data                # persists status.json across restarts
+   ```
+
+   Or, if you'd rather fetch the file as-is:
 
    ```bash
    curl -O https://raw.githubusercontent.com/Colonist010/Cloudflare-DDNS-Docker-Container/main/docker-compose.yml
    ```
-
-   At minimum you need to set: `TZ`, `CF_API_TOKEN`, `CF_ZONE`, `CF_RECORD`.
 
 3. Start it:
 

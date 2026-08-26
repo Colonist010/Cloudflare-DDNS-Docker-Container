@@ -1,11 +1,12 @@
 # Cloudflare DDNS Docker Container
 
-A minimal, self-contained Cloudflare DDNS client, built from scratch as a
-learning-oriented alternative to [oznu/cloudflare-ddns](https://hub.docker.com/r/oznu/cloudflare-ddns/).
+A minimal, self-contained Cloudflare DDNS client for Docker.
 
 It periodically checks your public IP address, compares it against a
 Cloudflare DNS record, and updates the record when it drifts — useful for
 keeping a domain pointed at a home server/router with a non-static IP.
+
+Docker Hub: [`coloprope010/cloudflare-ddns-docker-container`](https://hub.docker.com/r/coloprope010/cloudflare-ddns-docker-container)
 
 ## Features
 
@@ -26,14 +27,17 @@ keeping a domain pointed at a home server/router with a non-static IP.
 
 ## Quick start
 
+You only need the `docker-compose.yml` file on the target machine — the
+image is pulled from Docker Hub, no need to clone this repo or build anything.
+
 1. Create a Cloudflare API token: dashboard → *My Profile* → *API Tokens* →
    *Create Token* → **"Edit zone DNS"** template, with **Zone Resources**
    restricted to the one zone you're updating. Don't use the legacy Global API Key.
-2. Copy the compose file and fill in your values (or edit `docker-compose.yml`
-   directly — every variable has an inline comment explaining it):
+2. Download the compose file and fill in your values (every variable has an
+   inline comment explaining it):
 
    ```bash
-   cp docker-compose.yml docker-compose.override.yml   # optional, keeps secrets out of the tracked file
+   curl -O https://raw.githubusercontent.com/Colonist010/Cloudflare-DDNS-Docker-Container/main/docker-compose.yml
    ```
 
    At minimum you need to set: `TZ`, `CF_API_TOKEN`, `CF_ZONE`, `CF_RECORD`.
@@ -41,7 +45,7 @@ keeping a domain pointed at a home server/router with a non-static IP.
 3. Start it:
 
    ```bash
-   docker compose up --build -d
+   docker compose up -d
    docker compose logs -f
    ```
 
@@ -62,6 +66,19 @@ services:
 
 `docker compose` automatically merges override files on top of the base one,
 so nothing else needs to change.
+
+## Building from source
+
+If you'd rather build the image yourself instead of pulling from Docker Hub,
+clone this repo and replace the `image:` line in `docker-compose.yml` with
+`build: .`, then:
+
+```bash
+docker compose up --build -d
+```
+
+Every push to `main` on this repo also triggers a GitHub Actions workflow
+that builds and publishes the image to Docker Hub automatically.
 
 ## Environment variables
 

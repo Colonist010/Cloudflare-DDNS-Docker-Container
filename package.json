@@ -1,7 +1,7 @@
 {
   "name": "cloudflare-ddns",
   "version": "1.0.0",
-  "description": "Minimalist Cloudflare DDNS client, written from scratch as a learning-oriented alternative to oznu/cloudflare-ddns",
+  "description": "Minimal, self-hosted Cloudflare DDNS client for Docker",
   "main": "src/index.js",
   "type": "module",
   "scripts": {

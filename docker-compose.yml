@@ -1,6 +1,6 @@
 services:
   cloudflare-ddns:
-    build: .
+    image: coloprope010/cloudflare-ddns-docker-container:latest
     container_name: cloudflare-ddns
     restart: unless-stopped
     environment:

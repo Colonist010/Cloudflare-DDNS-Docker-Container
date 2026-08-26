@@ -10,10 +10,19 @@ Docker Hub: [`coloprope010/cloudflare-ddns-docker-container`](https://hub.docker
 
 ## Features
 
-- Single-file `docker-compose.yml` configuration, no separate secrets manager needed
-- Timestamped, timezone-aware logging (`TZ` env var) — see exactly what happened and when
-- Persistent JSON status file (`status.json`) tracking last check/success/error/change
-- Docker `HEALTHCHECK` driven by that status file
+- **Single `docker-compose.yml` file to configure** — everything (token, zone,
+  record, interval, timezone) is set right there with inline comments; no
+  separate secrets manager needed. If you'd rather keep secrets out of that
+  file, an `.env` file (or a `docker-compose.override.yml`) is also supported
+  — see [Keeping secrets out of git](#keeping-secrets-out-of-git).
+- **Timestamped, timezone-aware logging** (`TZ` env var) — every log line is
+  stamped with the local date/time, so you can always tell exactly what
+  happened and when.
+- **Self-checking**: the container tracks its own health via a Docker
+  `HEALTHCHECK`, backed by a persistent `status.json` file recording the last
+  check, last success, last error, and last actual DNS change.
+- **Configurable check interval** — how often it checks/updates the IP is set
+  with `INTERVAL_SECONDS` directly in the compose file.
 - IPv4 (`A`) and IPv6 (`AAAA`) support, with automatic record creation if it doesn't exist yet
 - No external npm dependencies — small image, nothing to audit but the code itself
 
@@ -66,6 +75,11 @@ services:
 
 `docker compose` automatically merges override files on top of the base one,
 so nothing else needs to change.
+
+Alternatively, use a plain `.env` file instead: copy `.env.example` to `.env`,
+fill in your values, replace the `environment:` block in `docker-compose.yml`
+with `env_file: [.env]`, and `.env` (already gitignored) supplies the values
+at container start.
 
 ## Building from source
 

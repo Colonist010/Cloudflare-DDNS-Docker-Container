@@ -1,7 +1,7 @@
 {
   "name": "cloudflare-ddns",
   "version": "1.0.0",
-  "description": "Minimal, self-hosted Cloudflare DDNS client for Docker",
+  "description": "Self-hosted Cloudflare DDNS client for Docker — single-compose config, timestamped logs, healthcheck",
   "main": "src/index.js",
   "type": "module",
   "scripts": {

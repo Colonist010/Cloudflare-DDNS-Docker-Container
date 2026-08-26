@@ -55,4 +55,4 @@ jobs:
           username: ${{ secrets.DOCKERHUB_USERNAME }}
           password: ${{ secrets.DOCKERHUB_TOKEN }}
           repository: ${{ env.IMAGE_NAME }}
-          short-description: "Self-hosted Cloudflare DDNS client for Docker"
+          short-description: "Self-hosted Cloudflare DDNS for Docker — single-compose config, timestamped logs, healthcheck"

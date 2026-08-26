@@ -42,17 +42,7 @@ jobs:
           tags: ${{ steps.meta.outputs.tags }}
           labels: ${{ steps.meta.outputs.labels }}
 
-  sync-readme:
-    needs: build-and-push
-    runs-on: ubuntu-latest
-    steps:
-      - name: Checkout
-        uses: actions/checkout@v4
-
-      - name: Push README to Docker Hub
-        uses: peter-evans/dockerhub-description@v4
-        with:
-          username: ${{ secrets.DOCKERHUB_USERNAME }}
-          password: ${{ secrets.DOCKERHUB_TOKEN }}
-          repository: ${{ env.IMAGE_NAME }}
-          short-description: "Self-hosted Cloudflare DDNS for Docker — single-compose config, timestamped logs, healthcheck"
+# Docker Hub's description-update API only accepts the account password, not
+# a scoped access token, so syncing the README automatically isn't done here
+# (would mean storing the real password as a CI secret). Set the repo
+# description manually instead: hub.docker.com -> repository -> Edit.

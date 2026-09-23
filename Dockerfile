@@ -1,4 +1,4 @@
-FROM node:20-alpine
+FROM node:25-alpine
 
 # Alpine has no timezone database by default; without it the TZ env var
 # would have no effect (Date would always report UTC).
